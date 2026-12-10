@@ -584,8 +584,8 @@ transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease
 <div class="sec-head"><img class="sec-icon" src="ic-bars.webp" alt=""><span class="sec-title">数据亮点</span><span class="sec-line"></span><span class="sec-note">用声音，记录更多故事。</span></div>
 <div class="stats-row">
 <div class="stat"><div class="stat-icon"><img src="ic-head.webp" alt=""></div><div><div class="num">200<small>+</small></div><div class="label">参演有声剧作品</div></div></div>
-<div class="stat"><div class="stat-icon"><img src="ic-play.webp" alt=""></div><div><div class="num">17</div><div class="label">播放量破千万</div></div></div>
-<div class="stat"><div class="stat-icon"><img src="ic-bars.webp" alt=""></div><div><div class="num">3</div><div class="label">播放量破亿</div></div></div>
+<div class="stat"><div class="stat-icon"><img src="ic-play.webp" alt=""></div><div><div class="num" id="numQianwan">18</div><div class="label">播放量破千万</div></div></div>
+<div class="stat"><div class="stat-icon"><img src="ic-bars.webp" alt=""></div><div><div class="num" id="numYi">3</div><div class="label">播放量破亿</div></div></div>
 </div>
 </div>
 
@@ -666,18 +666,19 @@ const COVERS = {
 79502649: 'https://imagev2.xmcdn.com/storages/216c-audiofreehighqps/22/EF/GKwRIDoJl1baAAJdkQKlbgeo.jpg',
 79376713: 'https://imagev2.xmcdn.com/storages/7a80-audiofreehighqps/92/8D/GKwRIUEJ4rFeAAGhrgLBPeyd.jpg',
 93729324: 'https://imagev2.xmcdn.com/storages/27ef-audiofreehighqps/CE/04/GKwRIDoLwGxCAAPi8wOMKWyJ.jpg',
-92238700: 'https://imagev2.xmcdn.com/storages/56b1-audiofreehighqps/56/3C/GKwRIRwL5WiOAAK4fAOifkUg.jpg'
+92238700: 'https://imagev2.xmcdn.com/storages/56b1-audiofreehighqps/56/3C/GKwRIRwL5WiOAAK4fAOifkUg.jpg',
+93022050: 'https://imagev2.xmcdn.com/storages/7aac-audiofreehighqps/93/CE/GKwRIaIL-hgPABAAAAOuzu1D.jpg',
+118124876: 'https://imagev2.xmcdn.com/storages/7265-audiofreehighqps/9E/56/GAqhI8INj6TAABAAAAR7gszF.jpg'
 };
 
-function initMarquee() {
+function initMarquee(ids) {
 const track = document.getElementById('marqueeTrack');
-if (!track) return;
-const urls = Object.values(COVERS);
+if (!track || !ids) return;
+const urls = ids.map(id => COVERS[id]).filter(Boolean);
 if (!urls.length) return;
 const doubled = urls.concat(urls);
 track.innerHTML = doubled.map(u => `<img src="${u}" alt="作品封面" loading="lazy">`).join('');
 }
-initMarquee();
 
 function fmtCount(n) {
 if (n === null || n === undefined || isNaN(n)) return '--';
@@ -718,7 +719,7 @@ card.innerHTML = `
 ${cover ? `<img class="cover" src="${cover}" alt="${escapeHtml(w.title)}封面" loading="lazy">` : ''}
 <div style="min-width:0;">
 <div class="title">${escapeHtml(w.title)}</div>
-<div class="meta"><span class="tag ${tagClass}">${escapeHtml(w.level)}</span><span>饰 ${escapeHtml(w.role)}</span></div>
+<div class="meta"><span class="tag ${tagClass}">${escapeHtml(w.level)}</span>${w.role ? `<span>饰 ${escapeHtml(w.role)}</span>` : ''}</div>
 </div>
 </div>
 <div class="right">
@@ -730,6 +731,9 @@ ${cover ? `<img class="cover" src="${cover}" alt="${escapeHtml(w.title)}封面" 
 list.appendChild(card);
 });
 
+initMarquee(sorted.map(w => w.id));
+document.getElementById('numQianwan').textContent = sorted.length;
+document.getElementById('numYi').textContent = sorted.filter(w => (w.playCount || 0) >= 100000000).length;
 document.getElementById('statusLine').textContent = updatedAt ? `数据更新于 ${updatedAt}` : '';
 }
 
